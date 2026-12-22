@@ -1,0 +1,11 @@
+{% load ui %}
+<tr data-entry-row>
+  <td data-label="Start">{{ entry.start }}{{ entry.start.errors }}</td>
+  <td data-label="End">{{ entry.end }}{{ entry.end.errors }}</td>
+  <td class="activity-cell" data-label="Task / Activity">{{ entry.activity }}{{ entry.activity.errors }}{{ entry.non_field_errors }}</td>
+  <td data-label="Ticket / Request ID">{{ entry.ticket }}{{ entry.ticket.errors }}</td>
+  <td data-label="Location / User">{{ entry.location }}{{ entry.location.errors }}</td>
+  <td data-label="Status">{{ entry.status }}{{ entry.status.errors }}</td>
+  <td data-label="Break">{{ entry.is_break }}</td>
+  <td class="entry-remove-cell"><span hidden>{{ entry.DELETE }}</span><button type="button" class="remove-entry" aria-label="Remove activity">{% icon "trash" %}</button></td>
+</tr>

@@ -1,0 +1,15 @@
+{% load ui %}
+<div class="entry-card">
+  <div class="entry-header"><strong>Activity <span class="entry-number">{{ number }}</span></strong><button type="button" class="remove-entry" aria-label="Remove activity">{% icon "trash" %} Remove</button></div>
+  <div class="hidden-delete">{{ entry.DELETE }}</div>
+  {{ entry.non_field_errors }}
+  <div class="form-grid three">
+    <div class="field">{{ entry.start.label_tag }}{{ entry.start }}{{ entry.start.errors }}</div>
+    <div class="field">{{ entry.end.label_tag }}{{ entry.end }}{{ entry.end.errors }}</div>
+    <div class="field">{{ entry.status.label_tag }}{{ entry.status }}{{ entry.status.errors }}</div>
+    <div class="field span-three">{{ entry.activity.label_tag }}{{ entry.activity }}{{ entry.activity.errors }}</div>
+    <div class="field">{{ entry.ticket.label_tag }}{{ entry.ticket }}{{ entry.ticket.errors }}</div>
+    <div class="field">{{ entry.location.label_tag }}{{ entry.location }}{{ entry.location.errors }}</div>
+    <div class="field checkbox-field">{{ entry.is_break }}{{ entry.is_break.label_tag }}{{ entry.is_break.errors }}</div>
+  </div>
+</div>

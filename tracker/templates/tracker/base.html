@@ -1,0 +1,54 @@
+{% load static ui %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Timesheet{% endblock %} · Timesheet</title>
+  <link rel="icon" type="image/png" href="{% static 'tracker/logo.png' %}">
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}">
+  <link rel="stylesheet" href="{% static 'tracker/responsive.css' %}">
+  <link rel="stylesheet" href="{% static 'tracker/theme.css' %}">
+  <script defer src="{% static 'tracker/app.js' %}"></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="app-shell">
+  <button class="nav-scrim" type="button" aria-label="Close navigation" tabindex="-1"></button>
+  <aside class="sidebar" id="sidebar" aria-label="Workspace navigation">
+    <button class="sidebar-close" type="button" aria-label="Close navigation">{% icon "close" %}</button>
+    <a class="brand" href="{% url 'overview' %}">
+      <span class="brand-mark"><img src="{% static 'tracker/logo.png' %}" alt=""></span>
+      <span><strong>Timesheet</strong><small>Team workspace</small></span>
+    </a>
+    <div class="nav-caption">Workspace</div>
+    <nav class="nav">
+      <a href="{% url 'overview' %}" class="{% if request.resolver_match.url_name == 'overview' %}active{% endif %}">{% icon "grid" %}<span>Overview</span></a>
+      <a href="{% url 'sheet_list' %}" class="{% if request.resolver_match.url_name == 'sheet_list' or request.resolver_match.url_name == 'sheet_new' or request.resolver_match.url_name == 'sheet_edit' or request.resolver_match.url_name == 'sheet_detail' %}active{% endif %}">{% icon "sheet" %}<span>My timesheets</span></a>
+      {% if can_view_team %}<a href="{% url 'team_sheet_list' %}" class="{% if request.resolver_match.url_name == 'team_sheet_list' %}active{% endif %}">{% icon "sheet" %}<span>Team timesheets</span></a>{% endif %}
+      {% if can_view_team %}<a href="{% url 'team' %}" class="{% if request.resolver_match.url_name == 'team' or request.resolver_match.url_name == 'member_new' or request.resolver_match.url_name == 'member_edit' %}active{% endif %}">{% icon "users" %}<span>Team members</span></a>{% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="account">
+        <span class="avatar">{% if user.is_authenticated %}{{ user|initials }}{% endif %}</span>
+        <span class="account-text"><strong>{{ user|display_name }}</strong><small>{% if is_workspace_admin %}Administrator{% elif can_view_team %}Manager{% else %}Team member{% endif %}</small></span>
+      </div>
+      <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="signout" type="submit">{% icon "logout" %} Sign out</button></form>
+    </div>
+  </aside>
+  <div class="main-area">
+    <header class="topbar">
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">{% icon "menu" %}</button>
+      <a class="mobile-brand" href="{% url 'overview' %}" aria-label="Timesheet overview"><span class="brand-mark"><img src="{% static 'tracker/logo.png' %}" alt=""></span></a>
+      <div class="breadcrumb"><span class="crumb-root">Workspace {% icon "chevron" %}</span><strong>{% block crumb %}Overview{% endblock %}</strong></div>
+      <div class="top-account"><span class="top-account-name">{{ user|display_name }}</span><span class="top-avatar avatar" title="{{ user|display_name }}">{{ user|initials }}</span></div>
+    </header>
+    <main class="content" id="main-content">
+      {% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+    
+  </div>
+</div>
+</body>
+</html>

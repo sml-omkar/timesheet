@@ -1,0 +1,10 @@
+{% load ui %}
+<div class="table-wrap"><table class="responsive-table">
+<thead><tr>{% if can_view_team %}<th>Employee</th>{% endif %}<th>Date</th><th>Department</th><th>Hours</th><th>Status</th><th><span class="sr-only">Open</span></th></tr></thead>
+<tbody>{% for sheet in sheets %}<tr>
+{% if can_view_team %}<td data-label="Employee"><div class="person"><span class="avatar tone-{{ forloop.counter }}">{{ sheet.user|initials }}</span><strong>{{ sheet.user|display_name }}</strong></div></td>{% endif %}
+<td data-label="Date">{{ sheet.date|date:"d M Y" }}</td><td data-label="Department">{{ sheet.department|default:"—" }}</td><td data-label="Hours">{{ sheet.minutes|duration }}</td>
+<td data-label="Status"><span class="badge {% if sheet.state == 'submitted' %}submitted{% else %}draft{% endif %}"><i></i>{{ sheet.get_state_display }}</span></td>
+<td class="table-action"><a class="row-link" href="{% url 'sheet_detail' sheet.pk %}" aria-label="Open timesheet">{% icon "chevron" %}</a></td>
+</tr>{% empty %}<tr><td colspan="6" class="empty">No timesheets found.</td></tr>{% endfor %}</tbody>
+</table></div>

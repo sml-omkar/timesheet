@@ -1,0 +1,11 @@
+{% load ui %}
+<section class="panel">
+  <div class="sheet-toolbar"><div><h2>Activities</h2><small class="muted">Add a row for each activity.</small></div><span class="date-chip">Total hours <strong id="total-time">0h</strong></span></div>
+  {{ entries.management_form }}{{ entries.non_form_errors }}
+  <div class="table-wrap"><table class="spreadsheet entry-table">
+    <thead><tr><th>Start</th><th>End</th><th>Task / Activity</th><th>Ticket / Request ID</th><th>Location / User</th><th>Status</th><th>Break</th><th></th></tr></thead>
+    <tbody id="entry-list">{% for entry in entries %}{% include "tracker/entry_row.html" with entry=entry %}{% endfor %}</tbody>
+  </table></div>
+  <template id="entry-template">{% include "tracker/entry_row.html" with entry=entries.empty_form %}</template>
+  <div class="sheet-toolbar"><button type="button" class="btn secondary" id="add-entry">{% icon "plus" %} Add row</button></div>
+</section>

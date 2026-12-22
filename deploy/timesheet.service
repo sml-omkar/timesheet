@@ -1,0 +1,16 @@
+[Unit]
+Description=Timesheet application
+After=network.target
+
+[Service]
+Type=simple
+User=timesheet
+WorkingDirectory=/opt/timesheet
+EnvironmentFile=/etc/timesheet.env
+ExecStart=/opt/timesheet/.venv/bin/waitress-serve --listen=127.0.0.1:8000 --threads=1 --url-scheme=https timesheet_site.wsgi:application
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

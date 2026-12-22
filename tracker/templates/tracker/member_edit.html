@@ -1,0 +1,9 @@
+{% extends "tracker/base.html" %}{% load ui %}
+{% block title %}Manage user{% endblock %}{% block crumb %}Team members{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{% if member %}Edit user{% else %}Add user{% endif %}</h1><p class="muted">Set the account details, designation and reporting manager.</p></div><a class="btn secondary" href="{% url 'team' %}">Back to team</a></div>
+<form method="post" class="panel padded stack">{% csrf_token %}{{ form.non_field_errors }}
+<div class="form-grid two">{% for field in form %}<div class="field {% if field.field.widget.input_type == 'checkbox' %}checkbox-field{% endif %}">{{ field.label_tag }}{{ field }}{{ field.errors }}{% if field.help_text %}<small class="help">{{ field.help_text }}</small>{% endif %}</div>{% endfor %}</div>
+<div class="form-actions"><button class="btn primary" type="submit">Save user</button></div>
+</form>
+{% endblock %}

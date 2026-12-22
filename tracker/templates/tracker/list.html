@@ -1,0 +1,15 @@
+{% extends "tracker/base.html" %}{% load ui %}
+{% block title %}Timesheets{% endblock %}{% block crumb %}Timesheets{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{% if can_view_team %}Timesheets{% else %}My timesheets{% endif %}</h1><p class="muted">Browse daily records and open a timesheet for details.</p></div>
+<a class="btn primary" href="{% url 'sheet_new' %}">{% icon "plus" %} New timesheet</a></div>
+<section class="panel">
+<form class="filters" method="get">
+<label>Date<input type="date" name="date" value="{{ date }}"></label>
+<label>Status<select name="state"><option value="">All statuses</option><option value="submitted" {% if state == 'submitted' %}selected{% endif %}>Submitted</option><option value="draft" {% if state == 'draft' %}selected{% endif %}>Draft</option></select></label>
+{% if can_view_team %}<label>Employee<select name="user"><option value="">All employees</option>{% for member in members %}<option value="{{ member.pk }}" {% if user_id == member.pk|stringformat:"s" %}selected{% endif %}>{{ member|display_name }}</option>{% endfor %}</select></label>{% endif %}
+<button class="btn secondary" type="submit">Apply filters</button><a class="text-link" href="{% url 'sheet_list' %}">Clear</a>
+</form>
+{% include "tracker/table.html" %}
+</section>
+{% endblock %}

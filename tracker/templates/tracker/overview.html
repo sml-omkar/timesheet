@@ -1,0 +1,46 @@
+{% extends "tracker/base.html" %}{% load ui %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>{% if can_view_team %}Team overview{% else %}My overview{% endif %}</h1>
+  <p class="muted">{% if can_view_team %}Review your team’s hours and submissions.{% else %}Your hours and timesheets for this week.{% endif %}</p></div>
+  <a class="btn primary" href="{% url 'sheet_new' %}">{% icon "plus" %} New timesheet</a>
+</div>
+<div class="metric-grid">
+  <div class="metric"><div class="metric-label">Hours logged</div><div class="metric-value">{{ week_minutes|duration }}</div><div class="period">This week</div></div>
+  <div class="metric"><div class="metric-label">Timesheets submitted</div><div class="metric-value">{{ week_count }}</div><div class="period">This week</div></div>
+  <div class="metric"><div class="metric-label">{% if can_view_team %}Active team members{% else %}Drafts{% endif %}</div><div class="metric-value">{% if can_view_team %}{{ members }}{% else %}{{ draft_count }}{% endif %}</div><div class="period">{% if can_view_team %}Workspace{% else %}Awaiting submission{% endif %}</div></div>
+</div>
+<div class="dashboard-grid">
+  <section class="panel chart-panel">
+    <div class="panel-heading"><div><h2>Weekly hours</h2><p class="muted small">Submitted time by day</p></div><span class="date-chip">{% icon "calendar" %} {{ week_start|date:"d M" }} – {{ week_end|date:"d M" }}</span></div>
+    <div class="chart-plot">
+      <div class="chart-axis" aria-hidden="true">{% for tick in chart_ticks %}<span>{{ tick|duration }}</span>{% endfor %}</div>
+      <div class="chart">
+        {% for day in days %}<div class="chart-column"><div class="bar-space"><span class="bar {% if day.today %}current{% endif %} {% if not day.minutes %}zero{% endif %}" style="height:{{ day.height }}%" title="{{ day.label }} · {{ day.minutes|duration }}" aria-label="{{ day.label }}: {{ day.minutes|duration }}"></span></div><span class="day-label {% if day.today %}today{% endif %}">{{ day.label }}</span></div>{% endfor %}
+        {% if not week_minutes %}<div class="chart-empty">No hours logged this week</div>{% endif %}
+      </div>
+    </div>
+    <div class="chart-legend"><span></span> Logged hours</div>
+  </section>
+  <section class="panel activity-panel">
+    <div class="panel-heading"><div><h2>{% if can_view_team %}Team activity{% else %}Today's timesheet{% endif %}</h2><p class="muted small">{% if can_view_team %}Latest submission by member{% else %}{{ today|date:"l, d M Y" }}{% endif %}</p></div></div>
+    {% if can_view_team %}
+    <div class="activity-list">{% for item in active %}<div class="activity-row"><span class="avatar tone-{{ forloop.counter }}">{{ item.user|initials }}</span><div class="activity-text"><strong>{{ item.user|display_name }}</strong><small>{% if item.last %}{{ item.last.date|date:"d M Y" }}{% else %}No submissions yet{% endif %}</small></div>{% if item.last %}<span class="dot"></span>{% endif %}</div>{% empty %}<p class="muted">No team members yet.</p>{% endfor %}</div>
+    {% if is_workspace_admin %}<a class="text-link" href="{% url 'team' %}">View team {% icon "arrow" %}</a>{% else %}<a class="text-link" href="{% url 'team_sheet_list' %}">View timesheets {% icon "arrow" %}</a>{% endif %}
+    {% else %}
+      {% if today_sheet %}
+        <div class="today-summary"><span class="badge {% if today_sheet.state == 'submitted' %}submitted{% else %}draft{% endif %}"><i></i>{{ today_sheet.get_state_display }}</span><span class="muted">{{ today_sheet.minutes|duration }} logged</span></div>
+        <a class="text-link" href="{% if today_sheet.state == 'draft' %}{% url 'sheet_edit' today_sheet.pk %}{% else %}{% url 'sheet_detail' today_sheet.pk %}{% endif %}">{% if today_sheet.state == 'draft' %}Continue draft{% else %}View timesheet{% endif %} {% icon "arrow" %}</a>
+      {% else %}
+        <p class="muted">No timesheet started yet.</p>
+        <a class="text-link" href="{% url 'sheet_list' %}">Start timesheet {% icon "arrow" %}</a>
+      {% endif %}
+    {% endif %}
+  </section>
+</div>
+<section class="panel recent-panel">
+  <div class="panel-heading"><div><h2>Recent timesheets</h2><p class="muted small">Latest entries in your workspace</p></div><a class="text-link" href="{% if can_view_team %}{% url 'team_sheet_list' %}{% else %}{% url 'sheet_list' %}{% endif %}">View all {% icon "arrow" %}</a></div>
+  {% include "tracker/table.html" with sheets=recent %}
+</section>
+{% endblock %}

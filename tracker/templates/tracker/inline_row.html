@@ -1,0 +1,33 @@
+{% load ui %}
+<tr data-entry-row {% if first %}class="day-start"{% endif %}>
+  {% if first %}
+  <td rowspan="{{ sheet.inline_count }}" class="select-col day-cell mobile-select"><input type="checkbox" form="export-days" name="dates" value="{{ sheet.date|date:'Y-m-d' }}" aria-label="Select {{ sheet.date|date:'d M Y' }}"></td>
+  <td rowspan="{{ sheet.inline_count }}" class="date-cell day-cell mobile-date">
+    <span class="cell-value">{{ sheet.date|date:"d M Y" }}</span>
+    <div class="cell-editor"><label>Date</label>{{ sheet.inline_form.date }}{{ sheet.inline_form.date.errors }}
+      <label>Department</label>{{ sheet.inline_form.department }}{{ sheet.inline_form.department.errors }}
+      <label>Work location</label>{{ sheet.inline_form.location }}{{ sheet.inline_form.location.errors }}</div>
+  </td>
+  {% endif %}
+  <td class="mobile-time" data-label="Time"><span class="cell-value nowrap">{{ entry.start|time:"H:i" }} – {{ entry.end|time:"H:i" }}{% if entry.is_break %} (Break){% endif %}</span>
+    <div class="cell-editor time-editor">{{ entry_form.start }}{{ entry_form.start.errors }}{{ entry_form.end }}{{ entry_form.end.errors }}<label>{{ entry_form.is_break }} Break</label></div></td>
+  <td class="activity-cell mobile-activity" data-label="Task / Activity"><span class="cell-value">{{ entry.activity }}</span><div class="cell-editor">{{ entry_form.activity }}{{ entry_form.activity.errors }}{{ entry_form.non_field_errors }}</div></td>
+  <td class="mobile-ticket" data-label="Ticket / Request ID"><span class="cell-value">{{ entry.ticket|default:"N/A" }}</span><div class="cell-editor">{{ entry_form.ticket }}{{ entry_form.ticket.errors }}</div></td>
+  <td class="mobile-location" data-label="Location / User"><span class="cell-value">{{ entry.location|default:"N/A" }}</span><div class="cell-editor">{{ entry_form.location }}{{ entry_form.location.errors }}</div></td>
+  <td class="mobile-status" data-label="Status"><span class="cell-value">{{ entry.status }}</span><div class="cell-editor">{{ entry_form.status }}{{ entry_form.status.errors }}
+    <span hidden>{{ entry_form.DELETE }}</span><button type="button" class="remove-inline">Remove row</button></div></td>
+  {% if first %}
+  <td rowspan="{{ sheet.inline_count }}" class="day-cell mobile-state"><span class="cell-value badge {% if sheet.state == 'submitted' %}submitted{% else %}draft{% endif %}"><i></i>{{ sheet.get_state_display }}</span>
+    <div class="cell-editor">{{ entry_form.DELETE.errors }}</div></td>
+  <td rowspan="{{ sheet.inline_count }}" class="day-cell mobile-actions">
+    <div class="view-only"><button class="btn secondary start-inline" type="button">Edit</button><a class="fallback-edit text-link" href="{% url 'sheet_edit' sheet.pk %}">Edit</a></div>
+    <div class="edit-only inline-actions">
+      <button class="btn secondary add-inline" type="button">{% icon "plus" %} Add row</button>
+      <button class="btn primary" type="submit" form="inline-sheet-{{ sheet.pk }}" name="action" value="{% if sheet.state == 'submitted' %}submit{% else %}draft{% endif %}">Save</button>
+      {% if sheet.state == 'draft' %}<button class="btn secondary" type="submit" form="inline-sheet-{{ sheet.pk }}" name="action" value="submit">Submit</button>{% endif %}
+      <button class="btn secondary cancel-inline" type="button">Cancel</button>
+    </div>
+    <template class="inline-template">{% include "tracker/inline_row.html" with first=False entry=None entry_form=sheet.inline_empty %}</template>
+  </td>
+  {% endif %}
+</tr>

@@ -1,0 +1,10 @@
+{% extends "tracker/base.html" %}{% load ui %}
+{% block title %}Timesheet entry{% endblock %}{% block crumb %}Timesheet entry{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>{% if sheet %}Edit timesheet{% else %}New timesheet{% endif %}</h1><p class="muted">Enter each activity directly in the table.</p></div><a class="btn secondary" href="{% url 'sheet_list' %}">Back to timesheets</a></div>
+<form method="post" id="sheet-form" class="stack">{% csrf_token %}
+<section class="panel padded"><h2>Timesheet details</h2><div class="form-grid three">{% for field in form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div></section>
+{% include "tracker/activity_table.html" %}
+<div class="form-actions"><button class="btn secondary" name="action" value="draft" type="submit">Save draft</button><button class="btn primary" name="action" value="submit" type="submit">{% icon "check" %} Submit timesheet</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "tracker/base.html" %}{% load ui %}
+{% block title %}My timesheets{% endblock %}{% block crumb %}My timesheets{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>My timesheets</h1><p class="muted">Enter your daily activities or review previous timesheets.</p></div>
+  <a class="btn primary" href="{% url 'sheet_new' %}">{% icon "plus" %} {% if show_today %}Add another date{% else %}New timesheet{% endif %}</a>
+</div>
+<div class="day-rollover" data-next-midnight="{{ next_midnight }}" hidden role="status">
+  <span>A new day has started. Save your changes before refreshing.</span>
+  <button class="btn secondary refresh-day" type="button">Refresh page</button>
+</div>
+{% if show_today %}
+<section class="panel today-panel">
+  <div class="today-heading">
+    <div><h2>Today's timesheet</h2><p class="muted small">Enter the work completed today.</p></div>
+    <span class="date-chip today-date">{% icon "calendar" %} {{ today|date:"D, d M Y" }}</span>
+  </div>
+  <form method="post" id="sheet-form" class="stack today-form" action="{% url 'sheet_new' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+    {% csrf_token %}<input type="hidden" name="inline" value="1">
+    <div class="form-grid three">{% for field in today_form %}<div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</div>
+    {% include "tracker/activity_table.html" with entries=today_entries %}
+    <div class="form-actions"><button class="btn secondary" name="action" value="draft" type="submit">Save draft</button>
+      <button class="btn primary" name="action" value="submit" type="submit">{% icon "check" %} Submit timesheet</button></div>
+  </form>
+</section>
+{% endif %}
+<form id="export-days" method="post" action="{% url 'my_sheet_export' %}">{% csrf_token %}</form>
+{% for sheet in sheets %}
+<form id="inline-sheet-{{ sheet.pk }}" method="post" action="{% url 'sheet_edit' sheet.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">
+  {% csrf_token %}<input type="hidden" name="inline" value="1">{{ sheet.inline_entries.management_form }}
+</form>
+{% endfor %}
+<section class="panel history-panel">
+  <div class="section-heading"><div><h2>Timesheet history</h2><p class="muted small">Filter, edit and download saved records.</p></div></div>
+  <form class="filters" method="get">
+    <label>From date<input type="date" name="start" value="{{ start }}"></label>
+    <label>To date<input type="date" name="end" value="{{ end }}"></label>
+    <label>Status<select name="state"><option value="">All statuses</option><option value="submitted" {% if state == 'submitted' %}selected{% endif %}>Submitted</option><option value="draft" {% if state == 'draft' %}selected{% endif %}>Draft</option></select></label>
+    <button class="btn secondary" type="submit">Apply filters</button><a class="text-link" href="{% url 'sheet_list' %}">Clear</a>
+  </form>
+  <div class="sheet-toolbar">
+    <div><strong>Activity records</strong><small class="muted block" id="selection-count" aria-live="polite">Select days to download</small></div>
+    <label class="mobile-select-all"><input type="checkbox" id="select-all-mobile"> Select all</label>
+    <button class="btn secondary" type="submit" form="export-days" id="download-days">{% icon "download" %} Download Excel</button>
+  </div>
+  <div class="table-wrap spreadsheet-wrap">
+    <table class="spreadsheet">
+      <thead><tr><th class="select-col"><input type="checkbox" id="select-all-days" aria-label="Select all displayed days"></th>
+        <th>Date</th><th>Time</th><th>Task / Activity</th><th>Ticket / Request ID</th><th>Location / User</th><th>Status</th><th>Sheet state</th><th>Actions</th></tr></thead>
+      {% for sheet in sheets %}
+      <tbody id="sheet-{{ sheet.pk }}" data-inline-sheet data-form="inline-sheet-{{ sheet.pk }}" {% if sheet.inline_editing %}class="editing"{% endif %}>
+        {% if sheet.inline_form.errors or sheet.inline_entries.non_form_errors %}
+        <tr class="inline-errors"><td colspan="9">{{ sheet.inline_form.non_field_errors }}{{ sheet.inline_entries.non_form_errors }}{% for field in sheet.inline_form %}{{ field.errors }}{% endfor %}</td></tr>
+        {% endif %}
+        {% for entry, entry_form in sheet.inline_rows %}
+          {% include "tracker/inline_row.html" with first=forloop.first %}
+        {% endfor %}
+      </tbody>
+      {% empty %}<tbody><tr><td colspan="9" class="empty">
+        <div class="empty-state"><span class="section-icon">{% icon "sheet" %}</span>
+          <strong>No timesheets to show</strong><span>Saved entries will appear here. Adjust the date filters to find older records.</span>
+        </div></td></tr></tbody>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "tracker/base.html" %}{% load ui %}
+{% block title %}Timesheet details{% endblock %}{% block crumb %}Timesheet details{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Timesheet details</h1><p class="muted">{{ sheet.user|display_name }} · {{ sheet.date|date:"l, d M Y" }}</p></div>
+<div class="button-row"><a class="btn secondary" href="{% url 'sheet_export' sheet.pk %}">{% icon "download" %} Export Excel</a>{% if sheet.user_id == user.id %}<a class="btn primary" href="{% url 'sheet_edit' sheet.pk %}">{% icon "edit" %} Edit</a>{% endif %}</div></div>
+<section class="panel padded"><div class="detail-grid">
+<div><small>Employee</small><strong>{{ sheet.user|display_name }}</strong></div>
+<div><small>Department</small><strong>{{ sheet.department|default:"—" }}</strong></div>
+<div><small>Location</small><strong>{{ sheet.location|default:"—" }}</strong></div>
+<div><small>Total hours</small><strong>{{ sheet.minutes|duration }}</strong></div>
+<div><small>State</small><span class="badge {% if sheet.state == 'submitted' %}submitted{% else %}draft{% endif %}"><i></i>{{ sheet.get_state_display }}</span></div>
+</div></section>
+<section class="panel recent-panel"><div class="panel-heading"><h2>Activity entries</h2></div><div class="table-wrap"><table class="responsive-table"><thead><tr><th>Time</th><th>Task / Activity</th><th>Ticket / Request ID</th><th>Location / User</th><th>Status</th></tr></thead><tbody>
+{% for entry in sheet.entries.all %}<tr><td class="nowrap" data-label="Time">{{ entry.start|time:"H:i" }} – {{ entry.end|time:"H:i" }} {% if entry.is_break %}<small>(Break)</small>{% endif %}</td><td class="activity-cell" data-label="Task / Activity">{{ entry.activity }}</td><td data-label="Ticket / Request ID">{{ entry.ticket|default:"N/A" }}</td><td data-label="Location / User">{{ entry.location|default:"N/A" }}</td><td data-label="Status">{{ entry.status }}</td></tr>{% empty %}<tr><td colspan="5" class="empty">No activities.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<a class="text-link" href="{% url 'sheet_list' %}">Back to timesheets</a>
+{% endblock %}

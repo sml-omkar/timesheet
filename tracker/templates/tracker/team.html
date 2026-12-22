@@ -1,0 +1,14 @@
+{% extends "tracker/base.html" %}{% load ui %}
+{% block title %}Team members{% endblock %}{% block crumb %}Team members{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>Team members</h1><p class="muted">{% if is_workspace_admin %}Manage accounts, designations and reporting lines.{% else %}Your direct reports and their details.{% endif %}</p></div>
+{% if is_workspace_admin %}<a class="btn primary" href="{% url 'member_new' %}">{% icon "plus" %} Add user</a>{% endif %}</div>
+<section class="panel"><div class="table-wrap"><table class="responsive-table"><thead><tr><th>Employee</th><th>Designation</th><th>Role</th><th>Reports to</th><th>Department</th><th>Status</th>{% if is_workspace_admin %}<th></th>{% endif %}</tr></thead><tbody>
+{% for member in members %}<tr><td data-label="Employee"><div class="person"><span class="avatar tone-{{ forloop.counter }}">{{ member|initials }}</span><span><strong>{{ member|display_name }}</strong><small class="muted block">{{ member.username }}</small></span></div></td>
+<td data-label="Designation">{{ member.profile.designation|default:"—" }}</td><td data-label="Role">{% if member.is_superuser %}Administrator{% else %}{{ member.profile.get_role_display|default:"Team member" }}{% endif %}</td>
+<td data-label="Reports to">{% if member.profile.manager %}{{ member.profile.manager|display_name }}{% else %}—{% endif %}</td><td data-label="Department">{{ member.profile.department|default:"—" }}</td>
+<td data-label="Status"><span class="badge {% if member.is_active %}submitted{% else %}draft{% endif %}"><i></i>{% if member.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+{% if is_workspace_admin %}<td class="table-action"><a class="row-link" href="{% url 'member_edit' member.pk %}" aria-label="Edit user">{% icon "edit" %}</a></td>{% endif %}</tr>
+{% empty %}<tr><td colspan="7" class="empty">No team members found.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}
