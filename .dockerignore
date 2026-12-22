@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+.venv
+__pycache__/
+*.py[cod]
+node_modules/
+.pglite/
+staticfiles/
+deploy/*.env
+docs/
+*.xlsx

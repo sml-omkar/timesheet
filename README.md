@@ -22,6 +22,27 @@ Django starts the local PGlite process automatically for management commands and
 
 The previous SQLite database is retained as `db.sqlite3`. Existing accounts and timesheets were imported into the local PGlite database during the conversion. A local export is retained in `.pglite/legacy-data.json`.
 
+## Run with Docker Compose
+
+Docker Engine with the Compose plugin is required. From the project directory:
+
+```sh
+cp .env.example .env
+# Replace DJANGO_SECRET_KEY with a long random value, and edit the other
+# settings if you need a different host port or public hostname/IP.
+docker compose up --build -d
+```
+
+Open http://localhost:8000 (or the port in `APP_PORT`). Create the first administrator account with:
+
+```sh
+docker compose exec web python manage.py createsuperuser
+```
+
+The Compose file runs Waitress with one request thread and automatically applies migrations at startup. PGlite data and logs are stored in the `timesheet_data` named volume. `DJANGO_SECRET_KEY` is required; use a long random value and keep `.env` private. Set `DJANGO_ALLOWED_HOSTS` to the hostname or IP address users will access; the default only allows local access.
+
+Run `docker compose logs -f web` to inspect startup, and `docker compose down` to stop the app. Stopping Compose does not delete the data volume. Keep one application replica: PGlite is a local, single-writer database and multiple containers must not share its data directory.
+
 ## Timesheets
 
 - **Administrator** manages accounts, designations and reporting lines and can view all timesheets.
